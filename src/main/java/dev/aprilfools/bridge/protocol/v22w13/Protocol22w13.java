@@ -89,14 +89,15 @@ public final class Protocol22w13 extends AbstractProtocol<ClientboundPackets1_19
             final int nodeCount = wrapper.passthrough(Types.VAR_INT);
             for (int i = 0; i < nodeCount; i++) {
                 final byte flags = wrapper.passthrough(Types.BYTE);
-                final int childCount = wrapper.passthrough(Types.VAR_INT);
-                for (int j = 0; j < childCount; j++) {
-                    wrapper.passthrough(Types.VAR_INT);
-                }
+                wrapper.passthrough(Types.VAR_INT_ARRAY_PRIMITIVE); // Children indices
                 if ((flags & 0x08) != 0) {
                     wrapper.passthrough(Types.VAR_INT);
                 }
-                if ((flags & 0x03) == 2) {
+                final int nodeType = flags & 0x03;
+                if (nodeType == 1 || nodeType == 2) {
+                    wrapper.passthrough(Types.STRING); // Name
+                }
+                if (nodeType == 2) {
                     final int argumentId = wrapper.read(Types.VAR_INT);
                     final String targetType = argumentId >= 0 && argumentId < ARGUMENT_TYPES.length ? ARGUMENT_TYPES[argumentId] : null;
                     final boolean stringFallback = targetType == null || targetType.equals("minecraft:template_mirror") || targetType.equals("minecraft:template_rotation");
