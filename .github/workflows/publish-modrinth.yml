@@ -1,0 +1,37 @@
+name: Publish to Modrinth
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build plugin
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --console=plain
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MODRINTH_TOKEN:-}" ] || [ -z "${MODRINTH_PROJECT_ID:-}" ]; then
+            echo "Set MODRINTH_TOKEN and MODRINTH_PROJECT_ID repository secrets."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME:-snapshot}"
+          JAR=$(ls build/libs/AprilFoolsBridge-*.jar | head -n 1)
+          DATA=$(printf '{"name":"AprilFoolsBridge %s","version_number":"%s","changelog":"Automatic release build.","dependencies":[],"game_versions":["1.19.4","1.20","1.20.1","1.20.5","1.20.6","1.21","1.21.1"],"version_type":"release","loaders":["paper","spigot"],"featured":false,"project_id":"%s","file_parts":["file"],"primary_file":"file"}' "$VERSION" "$VERSION" "$MODRINTH_PROJECT_ID")
+          curl -sS -X POST "https://api.modrinth.com/v2/version" \
+            -H "Authorization: ${MODRINTH_TOKEN}" \
+            -F "data=${DATA};type=application/json" \
+            -F "file=@${JAR};type=application/java-archive"

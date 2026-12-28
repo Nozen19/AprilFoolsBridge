@@ -1,0 +1,21 @@
+# AprilFoolsBridge
+#
+# The real protocol translation is done by ViaVersion, ViaBackwards and
+# ViaAprilFools. This plugin checks the installed protocol paths, sends a
+# welcome message and provides /afb status.
+#
+# Install these files in plugins/ first, then restart:
+#   ViaVersion, ViaBackwards, ViaAprilFools
+# Without ViaAprilFools, or with a release that does not contain a client
+# protocol, that client cannot join. /afb status shows the exact result.
+
+welcome:
+  # Send a message to a player who joins with an April Fools client that was
+  # translated successfully.
+  enabled: true
+  # %version% = April Fools version name, %protocol% = client protocol number
+  message: "&aYou joined with &f%version% &7(April Fools)&a. The server translated your protocol automatically."
+
+logging:
+  # Write one line to the console for each translated April Fools join.
+  log-connections: true

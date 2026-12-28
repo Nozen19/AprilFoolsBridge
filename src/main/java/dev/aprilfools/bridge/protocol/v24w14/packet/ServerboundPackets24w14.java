@@ -1,0 +1,79 @@
+package dev.aprilfools.bridge.protocol.v24w14.packet;
+
+public enum ServerboundPackets24w14 implements ServerboundPacket24w14 {
+
+    ACCEPT_TELEPORTATION(0),
+    BLOCK_ENTITY_TAG_QUERY(1),
+    CHANGE_DIFFICULTY(2),
+    CHAT_ACK(3),
+    CHAT_COMMAND(4),
+    CHAT(5),
+    CHAT_SESSION_UPDATE(6),
+    CHUNK_BATCH_RECEIVED(7),
+    CLIENT_COMMAND(8),
+    CLIENT_INFORMATION(9),
+    COMMAND_SUGGESTION(10),
+    CONFIGURATION_ACKNOWLEDGED(11),
+    CONTAINER_BUTTON_CLICK(12),
+    CONTAINER_CLICK(13),
+    CONTAINER_CLOSE(14),
+    CONTAINER_SLOT_STATE_CHANGED(15),
+    COOKIE_RESPONSE(16),
+    CUSTOM_PAYLOAD(17),
+    DEBUG_SUBSCRIPTION_REQUEST(18),
+    EDIT_BOOK(19),
+    ENTITY_TAG_QUERY(20),
+    INTERACT(21),
+    JIGSAW_GENERATE(22),
+    KEEP_ALIVE(23),
+    LOCK_DIFFICULTY(24),
+    MOVE_PLAYER_POS(25),
+    MOVE_PLAYER_POS_ROT(26),
+    MOVE_PLAYER_ROT(27),
+    MOVE_PLAYER_STATUS_ONLY(28),
+    MOVE_VEHICLE(29),
+    PADDLE_BOAT(30),
+    PICK_ITEM(31),
+    PING_REQUEST(32),
+    PLACE_RECIPE(33),
+    PLAYER_ABILITIES(34),
+    PLAYER_ACTION(35),
+    PLAYER_COMMAND(36),
+    PLAYER_INPUT(37),
+    PONG(38),
+    RECIPE_BOOK_CHANGE_SETTINGS(39),
+    RECIPE_BOOK_SEEN_RECIPE(40),
+    RENAME_ITEM(41),
+    RESOURCE_PACK(42),
+    SEEN_ADVANCEMENTS(43),
+    SELECT_TRADE(44),
+    SET_BEACON(45),
+    SET_CARRIED_ITEM(46),
+    SET_COMMAND_BLOCK(47),
+    SET_COMMAND_MINECART(48),
+    SET_CREATIVE_MODE_SLOT(49),
+    SET_JIGSAW_BLOCK(50),
+    SET_STRUCTURE_BLOCK(51),
+    SIGN_UPDATE(52),
+    SWING(53),
+    TELEPORT_TO_ENTITY(54),
+    USE_ITEM_ON(55),
+    USE_ITEM(56),
+    CHAT_COMMAND_SIGNED(1000);
+
+    private final int id;
+
+    ServerboundPackets24w14(final int id) {
+        this.id = id;
+    }
+
+    @Override
+    public int getId() {
+        return this.id;
+    }
+
+    @Override
+    public String getName() {
+        return name();
+    }
+}

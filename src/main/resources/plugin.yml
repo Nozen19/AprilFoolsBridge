@@ -1,0 +1,19 @@
+name: AprilFoolsBridge
+version: '${version}'
+main: dev.aprilfools.bridge.AprilFoolsBridgePlugin
+api-version: '1.19'
+description: Adds client protocol bridges so April Fools clients can join modern servers through ViaVersion.
+authors: [Nozen19]
+depend: [ViaVersion, ViaBackwards, ViaAprilFools]
+softdepend: [ViaRewind]
+load: POSTWORLD
+commands:
+  aprilfoolsbridge:
+    description: Show which April Fools clients this server can accept
+    usage: /<command> [status|reload]
+    aliases: [afb, aprilfools]
+    permission: aprilfoolsbridge.command
+permissions:
+  aprilfoolsbridge.command:
+    description: Use /aprilfoolsbridge
+    default: op
