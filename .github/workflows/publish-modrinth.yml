@@ -5,6 +5,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -18,20 +21,74 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build --no-daemon --console=plain
-      - name: Upload to Modrinth
+      - name: Resolve Modrinth project
+        id: project
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
         run: |
           set -euo pipefail
-          if [ -z "${MODRINTH_TOKEN:-}" ] || [ -z "${MODRINTH_PROJECT_ID:-}" ]; then
-            echo "Set MODRINTH_TOKEN and MODRINTH_PROJECT_ID repository secrets."
+          if [ -z "${MODRINTH_TOKEN:-}" ]; then
+            echo "Set the MODRINTH_TOKEN repository secret."
             exit 1
           fi
-          VERSION="${GITHUB_REF_NAME:-snapshot}"
+          PROJECT_ID="${MODRINTH_PROJECT_ID:-}"
+          if [ -z "$PROJECT_ID" ]; then
+            SLUG="aprilfoolsbridge"
+            HTTP=$(curl -sS -o /tmp/project.json -w '%{http_code}' \
+              -H "Authorization: ${MODRINTH_TOKEN}" \
+              "https://api.modrinth.com/v2/project/${SLUG}")
+            if [ "$HTTP" = "200" ]; then
+              PROJECT_ID=$(jq -r '.id' /tmp/project.json)
+              echo "Found existing Modrinth project: ${PROJECT_ID}"
+            else
+              cat /tmp/project.json
+              echo
+              PROJECT_DATA='{"slug":"aprilfoolsbridge","title":"AprilFoolsBridge","description":"Adds client protocol bridges so April Fools Minecraft clients can join modern Spigot/Paper servers through ViaVersion.","body":"# AprilFoolsBridge\n\nAdds client protocol bridges so April Fools clients can join modern Spigot/Paper servers through ViaVersion.\n\nSupported clients: 26w14a, 25w14craftmine, 24w14potato, 23w13a_or_b, 22w13oneBlockAtATime, 20w14infinite, 3D Shareware v1.34, 1.RV-Pre1 and 15w14a.\n\nSource: https://github.com/Nozen19/AprilFoolsBridge","categories":["utility","management"],"license_id":"GPL-3.0-only","project_type":"mod","source_url":"https://github.com/Nozen19/AprilFoolsBridge","issues_url":"https://github.com/Nozen19/AprilFoolsBridge/issues"}'
+              HTTP=$(curl -sS -o /tmp/create.json -w '%{http_code}' -X POST \
+                "https://api.modrinth.com/v2/project" \
+                -H "Authorization: ${MODRINTH_TOKEN}" \
+                -F "data=${PROJECT_DATA};type=application/json")
+              cat /tmp/create.json
+              echo
+              if [ "$HTTP" != "200" ] && [ "$HTTP" != "201" ]; then
+                echo "Could not create the Modrinth project (HTTP ${HTTP})."
+                exit 1
+              fi
+              PROJECT_ID=$(jq -r '.id' /tmp/create.json)
+              echo "Created Modrinth project: ${PROJECT_ID}"
+              echo "Add MODRINTH_PROJECT_ID=${PROJECT_ID} as a repository secret to reuse it."
+            fi
+          fi
+          echo "project_id=${PROJECT_ID}" >> "$GITHUB_OUTPUT"
+      - name: Publish version to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            BASE=$(sed -n "s/^version = '\(.*\)'/\1/p" build.gradle | head -n 1)
+            VERSION="${BASE:-1.0.0}+build.${GITHUB_RUN_NUMBER}"
+          fi
           JAR=$(ls build/libs/AprilFoolsBridge-*.jar | head -n 1)
-          DATA=$(printf '{"name":"AprilFoolsBridge %s","version_number":"%s","changelog":"Automatic release build.","dependencies":[],"game_versions":["1.19.4","1.20","1.20.1","1.20.5","1.20.6","1.21","1.21.1"],"version_type":"release","loaders":["paper","spigot"],"featured":false,"project_id":"%s","file_parts":["file"],"primary_file":"file"}' "$VERSION" "$VERSION" "$MODRINTH_PROJECT_ID")
-          curl -sS -X POST "https://api.modrinth.com/v2/version" \
+          GAME_VERSIONS='["1.19","1.19.1","1.19.2","1.19.3","1.19.4","1.20","1.20.1","1.20.2","1.20.3","1.20.4","1.20.5","1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4","1.21.5","1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11"]'
+          DATA=$(jq -nc \
+            --arg name "AprilFoolsBridge ${VERSION}" \
+            --arg version "$VERSION" \
+            --arg project "$PROJECT_ID" \
+            --argjson game_versions "$GAME_VERSIONS" \
+            '{name:$name,version_number:$version,changelog:"Automatic release build from GitHub Actions.",dependencies:[],game_versions:$game_versions,version_type:"release",loaders:["paper","spigot"],featured:false,project_id:$project,file_parts:["file"],primary_file:"file"}')
+          HTTP=$(curl -sS -o /tmp/version.json -w '%{http_code}' -X POST \
+            "https://api.modrinth.com/v2/version" \
             -H "Authorization: ${MODRINTH_TOKEN}" \
             -F "data=${DATA};type=application/json" \
-            -F "file=@${JAR};type=application/java-archive"
+            -F "file=@${JAR};type=application/java-archive")
+          cat /tmp/version.json
+          echo
+          if [ "$HTTP" != "200" ] && [ "$HTTP" != "201" ]; then
+            echo "Modrinth upload failed (HTTP ${HTTP})."
+            exit 1
+          fi
