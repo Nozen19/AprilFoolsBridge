@@ -68,7 +68,7 @@ custom blocks, items and mechanics from those builds are not added to the server
    - `ViaBackwards-5.13.2.jar`
    - `ViaAprilFools-4.3.0.jar`
    - `ViaRewind-4.2.1.jar` (for 15w14a)
-   - `AprilFoolsBridge-1.0.0.jar`
+   - `AprilFoolsBridge-1.1.0.jar`
 2. Restart the server.
 3. Run `/afb status` in the console or in game.
 
@@ -107,7 +107,7 @@ Java 17 or newer:
 ./gradlew build
 ```
 
-The plugin jar is written to `build/libs/AprilFoolsBridge-1.0.0.jar`.
+The plugin jar is written to `build/libs/AprilFoolsBridge-1.1.0.jar`.
 
 ## Publishing
 
@@ -117,8 +117,8 @@ workflow manually.
 
 Add the repository secret `MODRINTH_TOKEN`. The secret `MODRINTH_PROJECT_ID` is
 optional: if it is missing, the workflow looks up the project by the slug
-`aprilfoolsbridge`, or creates it when it does not exist, and then uploads the
-jar.
+`aprilfoolsbridge`, or creates it when it does not exist. It then updates the
+project page from `.github/modrinth-body.md` and uploads the jar.
 
 ## Tested
 
