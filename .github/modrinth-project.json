@@ -1,0 +1,10 @@
+{
+  "slug": "aprilfoolsbridge",
+  "title": "AprilFoolsBridge",
+  "description": "Adds client protocol bridges so April Fools Minecraft clients can join modern Spigot/Paper servers through ViaVersion.",
+  "categories": ["cursed", "utility"],
+  "license_id": "GPL-3.0-only",
+  "project_type": "mod",
+  "source_url": "https://github.com/Nozen19/AprilFoolsBridge",
+  "issues_url": "https://github.com/Nozen19/AprilFoolsBridge/issues"
+}

@@ -112,13 +112,15 @@ The plugin jar is written to `build/libs/AprilFoolsBridge-1.1.0.jar`.
 ## Publishing
 
 The GitHub Actions workflow `.github/workflows/publish-modrinth.yml` builds the
-plugin and publishes it to Modrinth when you publish a GitHub Release or run the
-workflow manually.
+plugin when you publish a GitHub Release or run the workflow manually. On a
+GitHub Release, it attaches the jar to that release and publishes the jar to
+Modrinth.
 
 Add the repository secret `MODRINTH_TOKEN`. The secret `MODRINTH_PROJECT_ID` is
 optional: if it is missing, the workflow looks up the project by the slug
 `aprilfoolsbridge`, or creates it when it does not exist. It then updates the
-project page from `.github/modrinth-body.md` and uploads the jar.
+project page from `.github/modrinth-project.json` and `.github/modrinth-body.md`,
+and uploads the jar. The Modrinth changelog comes from the GitHub Release text.
 
 ## Tested
 
